@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,10 +7,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <title>Gomingle – Free Random Video Chat | Omegle Alternative</title>
   <!-- Google Fonts & simple CSS reset -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <!-- Font Awesome 6 (free icons) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
+    /* Theme: Clean light · Ink navy + Teal (matches privacy policy page) */
+    :root {
+      --bg:       #eef3f6;
+      --surface:  #ffffff;
+      --text:     #14213d;
+      --body:     #3a4a63;
+      --muted:    #67768d;
+      --accent:   #0f766e;
+      --accent-dark: #0a4f4a;
+      --accent-soft: #e3f4f1;
+      --amber:    #b45309;
+      --amber-soft: #fdf1e0;
+      --border:   #d6dfe8;
+      --navy:     #14213d;
+      --shadow:   0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 28px -14px rgba(20, 33, 61, 0.18);
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -19,65 +35,43 @@
     }
 
     body {
-      background: radial-gradient(circle at 10% 20%, #0d0d0d, #000000);
-      font-family: 'Inter', sans-serif;
-      color: #f4f4f5;
-      line-height: 1.4;
+      background: var(--bg);
+      font-family: 'Public Sans', sans-serif;
+      color: var(--text);
+      line-height: 1.5;
       scroll-behavior: smooth;
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
-    }
-
-    /* Subtle monochromatic glowing background lights */
-    body::before {
-      content: '';
-      position: fixed;
-      top: -20%;
-      left: -10%;
-      width: 80%;
-      height: 80%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, rgba(0,0,0,0) 70%);
-      filter: blur(80px);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    body::after {
-      content: '';
-      position: fixed;
-      bottom: -10%;
-      right: -5%;
-      width: 70%;
-      height: 70%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, rgba(0,0,0,0) 70%);
-      filter: blur(100px);
-      z-index: 0;
-      pointer-events: none;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 1300px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 2rem;
       position: relative;
       z-index: 2;
     }
 
-    /* Custom high-contrast scrollbar */
+    /* Scrollbar */
     ::-webkit-scrollbar {
-      width: 6px;
+      width: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #18181b;
-      border-radius: 10px;
+      background: #e3eaf0;
     }
     ::-webkit-scrollbar-thumb {
-      background: #f4f4f5;
+      background: var(--accent);
       border-radius: 10px;
     }
 
-    /* Header / logo area - Sleek glassmorphism */
+    button:focus-visible, a:focus-visible, .mini-chat-btn:focus-visible, .feature-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Header */
     .navbar {
       display: flex;
       justify-content: space-between;
@@ -85,43 +79,35 @@
       flex-wrap: wrap;
       gap: 1.2rem;
       margin-bottom: 3.5rem;
-      padding: 1rem 1.8rem;
-      background: rgba(24, 24, 27, 0.6);
-      backdrop-filter: blur(15px);
-      -webkit-backdrop-filter: blur(15px);
-      border-radius: 80px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      padding: 1rem 1.6rem;
+      background: var(--navy);
+      border-bottom: 3px solid var(--accent);
+      border-radius: 12px;
     }
     .logo h1 {
-      font-size: 2.1rem;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 2rem;
       font-weight: 800;
       letter-spacing: -0.04em;
-      background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent;
+      color: #ffffff;
       display: inline-block;
     }
     .logo span {
       font-size: 0.95rem;
       font-weight: 400;
-      color: #e4e4e7;
       margin-left: 8px;
     }
     .tagline {
-      color: #f4f4f5;
+      color: #ffffff;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 0.5rem 1.2rem;
-      border-radius: 40px;
+      background: transparent;
+      padding: 0.45rem 1.1rem;
+      border-radius: 6px;
       font-size: 0.85rem;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.3);
     }
 
-    /* Hero section */
+    /* Hero */
     .hero {
       display: flex;
       flex-direction: column;
@@ -130,228 +116,197 @@
       margin-bottom: 4rem;
     }
     .hero-badge {
-      background: rgba(255, 255, 255, 0.06);
-      padding: 0.5rem 1.5rem;
-      border-radius: 60px;
+      background: var(--amber-soft);
+      padding: 0.45rem 1.2rem;
+      border-radius: 6px;
       font-size: 0.85rem;
       font-weight: 600;
-      color: #f4f4f5;
-      margin-bottom: 1.8rem;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      animation: pulseGlow 3s infinite;
-    }
-    @keyframes pulseGlow {
-      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.15); }
-      70% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+      color: var(--amber);
+      margin-bottom: 1.6rem;
+      border: 1px solid #f0d3a8;
     }
     .hero h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
       font-size: 3.8rem;
       font-weight: 800;
       max-width: 850px;
-      background: linear-gradient(to right, #ffffff, #e4e4e7, #a1a1aa);
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent;
+      color: var(--text);
       margin-bottom: 1.2rem;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
     }
     .hero-desc {
-      font-size: 1.25rem;
-      color: #a1a1aa;
+      font-size: 1.2rem;
+      color: var(--body);
       max-width: 580px;
       margin-bottom: 2.2rem;
       font-weight: 400;
     }
     .btn-start {
-      background: #ffffff;
-      padding: 1.1rem 3rem;
-      border-radius: 60px;
-      font-weight: 750;
-      font-size: 1.25rem;
-      color: #000000;
+      background: var(--accent);
+      padding: 1.05rem 2.6rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.15);
-      border: 1px solid #ffffff;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 0 8px 20px -8px rgba(15, 118, 110, 0.6);
+      border: 1px solid var(--accent);
     }
     .btn-start i {
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       transition: transform 0.2s;
     }
     .btn-start:hover {
-      transform: scale(1.03) translateY(-2px);
-      background: #000000;
-      color: #ffffff;
-      box-shadow: 0 15px 35px rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
     }
     .btn-start:hover i {
       transform: translateX(4px);
     }
 
-    /* Minimalist black-and-white grid */
+    /* Features */
     .features {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1.8rem;
+      gap: 1.4rem;
       margin: 3rem 0 4rem;
     }
     .feature-card {
-      background: rgba(24, 24, 27, 0.4);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 2rem;
-      padding: 2.2rem 1.5rem;
-      text-align: center;
-      transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 15px 35px -10px rgba(0,0,0,0.5);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 1.4rem;
+      text-align: left;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      box-shadow: var(--shadow);
       cursor: pointer;
     }
     .feature-card:hover {
-      transform: translateY(-8px);
-      border-color: rgba(255, 255, 255, 0.8);
-      background: rgba(39, 39, 42, 0.6);
-      box-shadow: 0 25px 40px -12px rgba(255, 255, 255, 0.15);
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 14px 30px -14px rgba(15, 118, 110, 0.35);
     }
     .icon-circle {
-      background: rgba(255, 255, 255, 0.05);
-      width: 70px;
-      height: 70px;
+      background: var(--accent-soft);
+      width: 56px;
+      height: 56px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 1.4rem;
-      border-radius: 24px;
-      font-size: 2rem;
-      color: #ffffff;
-      transition: all 0.3s ease;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin: 0 0 1.2rem;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      color: var(--accent);
+      transition: all 0.25s ease;
     }
     .feature-card:hover .icon-circle {
-      color: #000000;
-      background: #ffffff;
-      border-color: #ffffff;
-      transform: scale(1.05) rotate(3deg);
+      color: #ffffff;
+      background: var(--accent);
     }
     .feature-card h3 {
-      font-size: 1.35rem;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.25rem;
       font-weight: 700;
-      margin-bottom: 0.6rem;
-      color: #ffffff;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
     }
     .feature-card p {
-      color: #a1a1aa;
-      font-size: 0.9rem;
+      color: var(--body);
+      font-size: 0.92rem;
     }
 
-    /* Monochromatic interactive banner */
+    /* Interactive banner */
     .interactive-banner {
-      background: linear-gradient(135deg, #18181b, #09090b);
-      border-radius: 2rem;
-      padding: 2.5rem;
+      background: var(--navy);
+      border-radius: 14px;
+      padding: 2.4rem;
       margin: 2rem 0 3.5rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 1.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-      position: relative;
-      overflow: hidden;
-    }
-    .interactive-banner::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -20%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.03), transparent);
-      animation: rotateSlow 20s infinite linear;
-      pointer-events: none;
-    }
-    @keyframes rotateSlow {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+      border-left: 6px solid var(--accent);
+      box-shadow: var(--shadow);
     }
     .banner-text h3 {
-      font-size: 1.65rem;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.55rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 10px;
       color: #ffffff;
+      letter-spacing: -0.02em;
     }
     .banner-text p {
-      color: #a1a1aa;
+      color: #b9c4d6;
       margin-top: 4px;
     }
     .mini-chat-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: var(--accent);
+      border: 1px solid var(--accent);
       color: #ffffff;
-      padding: 0.8rem 1.8rem;
-      border-radius: 40px;
+      padding: 0.8rem 1.7rem;
+      border-radius: 10px;
       font-weight: 600;
       display: flex;
       align-items: center;
       gap: 12px;
-      transition: all 0.3s ease;
+      transition: all 0.2s ease;
       cursor: pointer;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
     .mini-chat-btn:hover {
       background: #ffffff;
-      color: #000000;
+      color: var(--navy);
       border-color: #ffffff;
       transform: translateY(-2px);
     }
 
-    /* Daily Stat bubble */
+    /* Daily Stat */
     .daily-stat {
       display: flex;
       justify-content: center;
       margin: 1.5rem 0 2.5rem;
     }
     .stat-bubble {
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 80px;
+      background: var(--surface);
+      border-radius: 14px;
       padding: 0.8rem 2.2rem;
-      font-size: 1.8rem;
+      font-size: 1.6rem;
       font-weight: 800;
-      letter-spacing: 2px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      letter-spacing: 1px;
+      border: 1px solid var(--border);
       display: inline-flex;
       align-items: baseline;
       gap: 12px;
-      box-shadow: 0 0 25px rgba(255, 255, 255, 0.05);
+      box-shadow: var(--shadow);
+      color: var(--muted);
     }
     .stat-bubble span:first-child {
+      font-family: 'Bricolage Grotesque', sans-serif;
       font-size: 3rem;
-      color: #ffffff;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+      color: var(--accent);
     }
     .stat-bubble span:last-child {
       font-size: 1rem;
       font-weight: 500;
-      color: #d4d4d8;
+      color: var(--body);
     }
 
-    /* High-contrast footer links */
+    /* Footer links */
     .footer-links {
       margin-top: 5rem;
-      padding-top: 2.5rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 2.2rem;
+      border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -364,39 +319,39 @@
       gap: 1.5rem;
     }
     .links-group a, .legal-links a {
-      color: #a1a1aa;
+      color: var(--body);
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       transition: color 0.2s;
       font-weight: 500;
     }
     .links-group a:hover, .legal-links a:hover {
-      color: #ffffff;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
     .copyright {
       font-size: 0.85rem;
-      color: #71717a;
+      color: var(--muted);
     }
     .badge-18 {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 4px 12px;
-      border-radius: 40px;
+      background: var(--amber-soft);
+      padding: 3px 10px;
+      border-radius: 6px;
       font-size: 0.75rem;
       font-weight: 700;
-      color: #f4f4f5;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--amber);
+      border: 1px solid #f0d3a8;
     }
 
-    /* Modals - Ultra-Sleek Monochrome styling */
+    /* Modals */
     .modal-overlay {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 0, 0, 0.9);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: rgba(20, 33, 61, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -410,12 +365,13 @@
       opacity: 1;
     }
     .modal-card {
-      background: #09090b;
-      border-radius: 2rem;
+      background: var(--surface);
+      border-radius: 16px;
       width: 90%;
       max-width: 500px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      box-shadow: 0 30px 60px rgba(20, 33, 61, 0.35);
       overflow: hidden;
       animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -424,52 +380,54 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .modal-header {
-      padding: 1.4rem 1.8rem;
-      background: rgba(255, 255, 255, 0.03);
+      padding: 1.2rem 1.8rem;
+      background: var(--accent-soft);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid var(--border);
     }
     .modal-header h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--text);
       font-size: 1.15rem;
     }
     .close-modal {
       background: none;
       border: none;
-      color: #a1a1aa;
+      color: var(--muted);
       font-size: 1.8rem;
       cursor: pointer;
       transition: color 0.2s;
     }
     .close-modal:hover {
-      color: #ffffff;
+      color: var(--text);
     }
     .modal-body {
       padding: 2rem 1.8rem;
       text-align: center;
+      color: var(--body);
     }
     .video-placeholder {
-      background: rgba(255, 255, 255, 0.02);
-      border-radius: 1.5rem;
+      background: var(--bg);
+      border-radius: 12px;
       padding: 2.2rem;
       margin-bottom: 1.5rem;
-      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border: 2px dashed #b7c5d3;
     }
     .fake-avatar {
-      font-size: 3.5rem;
-      background: rgba(255, 255, 255, 0.05);
+      font-size: 3rem;
+      background: var(--accent-soft);
       width: 85px;
       height: 85px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 60px;
+      border-radius: 20px;
       margin: 0 auto 1rem;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #ffffff;
+      border: 1px solid #bfe3dd;
+      color: var(--accent);
     }
     .connect-controls {
       display: flex;
@@ -478,82 +436,85 @@
       margin-top: 1rem;
     }
     .mock-btn {
-      background: #27272a;
+      background: var(--surface);
       padding: 10px 24px;
-      border-radius: 40px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #ffffff;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      color: var(--text);
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
     .mock-btn:hover {
-      background: #3f3f46;
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
     .mock-btn-primary {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
     }
     .mock-btn-primary:hover {
-      background: #e4e4e7;
+      background: #0b1630;
+      border-color: #0b1630;
     }
 
-    /* Modal styling overrides for validation flows */
+    /* Validation modals */
     .validation-modal-box {
-      background: #09090b;
-      border-radius: 2rem;
+      background: var(--surface);
+      border-radius: 16px;
       max-width: 480px;
       width: 90%;
       padding: 2.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      box-shadow: 0 25px 50px rgba(20, 33, 61, 0.35);
       position: relative;
     }
     .validation-modal-box h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text);
       letter-spacing: -0.02em;
     }
     .validation-modal-box p {
-      color: #a1a1aa;
+      color: var(--body);
     }
     .continue-btn {
-      background: #ffffff;
+      background: var(--accent);
       width: 100%;
       padding: 14px;
-      border: 1px solid #ffffff;
-      border-radius: 40px;
-      color: #000000;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      color: #ffffff;
       font-weight: 700;
       font-size: 1rem;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.2s ease;
     }
     .continue-btn:hover {
-      background: #000000;
-      color: #ffffff;
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
     }
     .deny-btn {
       background: transparent;
       width: 100%;
       padding: 14px;
-      border-radius: 40px;
+      border-radius: 10px;
       margin-top: 10px;
-      color: #71717a;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      border: 1px solid var(--border);
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
     .deny-btn:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      background: var(--bg);
     }
 
-    /* Warnings container to replace standard alerts safely */
     .inline-error {
-      color: #ff4545;
+      color: #c0392b;
       font-size: 0.9rem;
       margin-top: 10px;
       font-weight: 500;
@@ -569,11 +530,10 @@
         font-size: 2.4rem;
       }
       .navbar {
-        border-radius: 50px;
         padding: 0.8rem 1.2rem;
       }
       .features {
-        gap: 1.2rem;
+        gap: 1.1rem;
       }
       .footer-links {
         flex-direction: column;
@@ -583,19 +543,23 @@
         justify-content: center;
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
     button {
       font-family: inherit;
     }
     .online-count-modern {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 40px;
+      background: var(--surface);
+      border-radius: 8px;
       padding: 0.5rem 1.2rem;
       font-size: 0.9rem;
       font-weight: 600;
+      color: var(--body);
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--border);
       margin-top: 1.2rem;
     }
   </style>
@@ -606,7 +570,7 @@
   <div class="navbar">
     <div class="logo">
       <h1>Gomingle <span>✨</span></h1>
-      <div style="font-size: 0.75rem; color:#a1a1aa; font-weight: 500; letter-spacing: 0.5px; margin-top: 2px;">spontaneous · genuine · fun</div>
+      <div style="font-size: 0.75rem; color:#b9c4d6; font-weight: 500; letter-spacing: 0.5px; margin-top: 2px;">spontaneous · genuine · fun</div>
     </div>
     <div class="tagline">
       <i class="fas fa-shield-heart" style="margin-right: 6px;"></i> 18+ · safe space
@@ -626,7 +590,7 @@
       <i class="fas fa-video"></i> Start Video Chat
     </button>
     <div class="online-count-modern">
-      <i class="fas fa-circle" style="color: #ffffff; font-size: 0.7rem; filter: drop-shadow(0 0 4px #ffffff);"></i> <span id="onlineUsers">0</span> people online now
+      <i class="fas fa-circle" style="color: #0f766e; font-size: 0.7rem;"></i> <span id="onlineUsers">0</span> people online now
     </div>
   </div>
 
@@ -709,14 +673,14 @@
           <i class="fas fa-user-astronaut"></i>
         </div>
         <p style="font-weight: 500; margin: 8px 0;" id="videoModalStatus">Finding your random match...</p>
-        <div style="width: 60px; height: 3px; background: #ffffff; margin: 12px auto; border-radius: 4px; opacity: 0.6;"></div>
-        <p style="font-size: 0.8rem; color: #a1a1aa;"><i class="fas fa-shield-alt" style="margin-right: 6px;"></i> Anonymous · moderated</p>
+        <div style="width: 60px; height: 3px; background: #0f766e; margin: 12px auto; border-radius: 4px; opacity: 0.6;"></div>
+        <p style="font-size: 0.8rem; color: #67768d;"><i class="fas fa-shield-alt" style="margin-right: 6px;"></i> Anonymous · moderated</p>
       </div>
       <div class="connect-controls">
         <button class="mock-btn" id="mockNextBtn"><i class="fas fa-sync-alt" style="margin-right: 6px;"></i> Next</button>
         <button class="mock-btn mock-btn-primary" id="mockStopBtn"><i class="fas fa-phone-slash" style="margin-right: 6px;"></i> End chat</button>
       </div>
-      <p style="margin-top: 18px; font-size: 0.75rem; color:#a1a1aa;">
+      <p style="margin-top: 18px; font-size: 0.75rem; color:#67768d;">
         <i class="fas fa-lock"></i> Your privacy first · camera simulation (demo)
       </p>
     </div>
@@ -724,13 +688,13 @@
 </div>
 
 <!-- TERMS MODAL (original functionality) -->
-<div id="flowModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 1100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.25s ease;">
+<div id="flowModal" style="display: none; position: fixed; inset: 0; background: rgba(20,33,61,0.72); z-index: 1100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.25s ease;">
   <div class="validation-modal-box">
     <button class="close-modal" onclick="closeModal('flowModal')" style="position: absolute; right: 24px; top: 20px;">✕</button>
     <h2 style="margin-top: 0; margin-bottom: 8px;">Before You Continue</h2>
     <p style="font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px;">Please read and review the basic community standards before accessing the lobby.</p>
-    <label style="display: flex; gap: 12px; margin: 20px 0; color: #d4d4d8; cursor: pointer; align-items: flex-start; text-align: left;">
-      <input type="checkbox" id="agreeAll" style="transform: translateY(3px); accent-color: #ffffff; cursor: pointer;"/> 
+    <label style="display: flex; gap: 12px; margin: 20px 0; color: #3a4a63; cursor: pointer; align-items: flex-start; text-align: left;">
+      <input type="checkbox" id="agreeAll" style="transform: translateY(3px); accent-color: #0f766e; cursor: pointer;"/> 
       <span style="font-size: 0.9rem; line-height: 1.4;">I have read and agree to the Terms, Privacy Policy & Community Guidelines</span>
     </label>
     <div id="flowError" class="inline-error">Please agree before continuing.</div>
@@ -739,7 +703,7 @@
 </div>
 
 <!-- AGE MODAL (original functionality) -->
-<div id="ageModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 1100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.25s ease;">
+<div id="ageModal" style="display: none; position: fixed; inset: 0; background: rgba(20,33,61,0.72); z-index: 1100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.25s ease;">
   <div class="validation-modal-box">
     <button class="close-modal" onclick="closeModal('ageModal')" style="position: absolute; right: 24px; top: 20px;">✕</button>
     <h2 style="margin-bottom: 8px;">Age Verification</h2>
@@ -850,16 +814,15 @@
     toast.style.bottom = '30px';
     toast.style.left = '50%';
     toast.style.transform = 'translateX(-50%)';
-    toast.style.backgroundColor = '#ffffff';
-    toast.style.color = '#000000';
+    toast.style.backgroundColor = '#14213d';
+    toast.style.color = '#ffffff';
     toast.style.padding = '12px 24px';
-    toast.style.borderRadius = '60px';
+    toast.style.borderRadius = '10px';
     toast.style.fontSize = '0.9rem';
     toast.style.fontWeight = '650';
     toast.style.zIndex = '1200';
-    toast.style.backdropFilter = 'blur(12px)';
-    toast.style.boxShadow = '0 10px 25px rgba(255,255,255,0.2)';
-    toast.style.border = '1px solid rgba(0,0,0,0.1)';
+    toast.style.boxShadow = '0 10px 25px rgba(20,33,61,0.3)';
+    toast.style.borderBottom = '3px solid #0f766e';
     toast.style.transition = 'all 0.3s ease';
     toast.style.opacity = '0';
     document.body.appendChild(toast);
@@ -929,5 +892,3 @@
 </script>
 </body>
 </html>
-
-```
