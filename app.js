@@ -1,17 +1,21 @@
-// ==========================================
-// GOMINGLE - COMPLETE APP.JS
-// ==========================================
+// =============================================
+// GOMINGLE - REPAIRED APP.JS
+// Random Video Chat + Text Chat + Online Count
+// =============================================
 
-// ===== BRAND & SERVER SETTINGS =====
+
+// =============================================
+// 1. BRAND AND SERVER SETTINGS
+// =============================================
 
 const APP_NAME = "Gomingle";
 
 const SERVER_URL = "https://gaaji-server.onrender.com";
 
 
-// ==========================================
-// SOCKET.IO CONNECTION
-// ==========================================
+// =============================================
+// 2. SOCKET.IO CONNECTION
+// =============================================
 
 const socket = io(SERVER_URL, {
 
@@ -30,9 +34,9 @@ const socket = io(SERVER_URL, {
 });
 
 
-// ==========================================
-// HTML ELEMENTS
-// ==========================================
+// =============================================
+// 3. HTML ELEMENTS
+// =============================================
 
 const localVideo = document.getElementById("local");
 
@@ -48,9 +52,9 @@ const micBtn = document.getElementById("micBtn");
 const camBtn = document.getElementById("camBtn");
 
 
-// ==========================================
-// WEBRTC VARIABLES
-// ==========================================
+// =============================================
+// 4. WEBRTC VARIABLES
+// =============================================
 
 let pc = null;
 
@@ -68,10 +72,16 @@ let ignoreOffer = false;
 
 let iceCandidateQueue = [];
 
+let mediaReady = false;
 
-// ==========================================
-// ICE SERVER CONFIGURATION
-// ==========================================
+let matchGeneration = 0;
+
+let activeMatchGeneration = 0;
+
+
+// =============================================
+// 5. ICE SERVER CONFIGURATION
+// =============================================
 
 const iceConfig = {
 
@@ -91,12 +101,11 @@ const iceConfig = {
 
         {
             urls: "turn:openrelayproject.org:443?transport=tcp",
+
             username: "openrelayproject",
+
             credential: "openrelayproject"
         }
-
-        // Add your own authorized TURN server
-        // credentials here for production use.
 
     ],
 
@@ -105,52 +114,44 @@ const iceConfig = {
 };
 
 
-// ==========================================
-// REAL-TIME ONLINE USER COUNTER
-// ==========================================
+// =============================================
+// 6. ONLINE USER COUNTER
+// =============================================
 
-function updateOnlineCount(count) {
+socket.on("onlineCount", function(count) {
 
     const total = Number(count);
 
     if (
-        !Number.isInteger(total) ||
-        total < 0
+        Number.isInteger(total) &&
+        total >= 0
     ) {
-        console.warn("Invalid online count:", count);
-        return;
+
+        if (onlineUsersElement) {
+
+            onlineUsersElement.textContent = total;
+
+        }
+
+        console.log(
+            "Gomingle online users:",
+            total
+        );
+
     }
-
-    if (onlineUsersElement) {
-
-        onlineUsersElement.textContent = total;
-
-    }
-
-    console.log(
-        "Gomingle online users:",
-        total
-    );
-
-}
-
-
-// Listen for real-time count from backend
-
-socket.on("onlineCount", function(count) {
-
-    updateOnlineCount(count);
 
 });
 
 
-// ==========================================
-// INITIALIZE CAMERA AND MICROPHONE
-// ==========================================
+// =============================================
+// 7. INITIALIZE CAMERA AND MICROPHONE
+// =============================================
 
 async function initMedia() {
 
     try {
+
+        showStatus("Starting camera and microphone...");
 
         localStream =
             await navigator.mediaDevices.getUserMedia({
@@ -169,7 +170,9 @@ async function initMedia() {
 
                     echoCancellation: true,
 
-                    noiseSuppression: true
+                    noiseSuppression: true,
+
+                    autoGainControl: true
 
                 }
 
@@ -181,17 +184,28 @@ async function initMedia() {
 
             localVideo.muted = true;
 
+            localVideo.playsInline = true;
+
+            localVideo.play().catch(function(error) {
+
+                console.warn(
+                    "Local video playback:",
+                    error
+                );
+
+            });
+
         }
 
-        // Apply current microphone/camera state.
+        mediaReady = true;
 
-        localStream.getAudioTracks().forEach(track => {
+        localStream.getAudioTracks().forEach(function(track) {
 
             track.enabled = micOn;
 
         });
 
-        localStream.getVideoTracks().forEach(track => {
+        localStream.getVideoTracks().forEach(function(track) {
 
             track.enabled = camOn;
 
@@ -199,48 +213,66 @@ async function initMedia() {
 
         console.log("Camera and microphone ready");
 
-    } catch (err) {
+        showStatus("Camera ready. Looking for a match...");
+
+        return true;
+
+    } catch (error) {
+
+        mediaReady = false;
 
         console.error(
             "Camera/microphone error:",
-            err
+            error
         );
 
         showStatus(
-            "Please allow camera and microphone access."
+            "Camera or microphone permission required."
         );
+
+        return false;
 
     }
 
 }
 
 
-// Start camera and microphone
-
-initMedia();
-
-
-// ==========================================
-// CLEANUP PEER CONNECTION
-// ==========================================
+// =============================================
+// 8. CLEANUP WEBRTC CONNECTION
+// =============================================
 
 function cleanupPeer() {
 
+    matchGeneration++;
+
     if (pc) {
 
-        pc.ontrack = null;
-
-        pc.onicecandidate = null;
-
-        pc.onconnectionstatechange = null;
-
-        pc.oniceconnectionstatechange = null;
-
-        pc.onnegotiationneeded = null;
-
-        pc.close();
+        const oldPc = pc;
 
         pc = null;
+
+        oldPc.ontrack = null;
+
+        oldPc.onicecandidate = null;
+
+        oldPc.onconnectionstatechange = null;
+
+        oldPc.oniceconnectionstatechange = null;
+
+        oldPc.onnegotiationneeded = null;
+
+        try {
+
+            oldPc.close();
+
+        } catch (error) {
+
+            console.warn(
+                "Peer cleanup:",
+                error
+            );
+
+        }
 
     }
 
@@ -250,59 +282,90 @@ function cleanupPeer() {
 
     ignoreOffer = false;
 
+    if (remoteVideo) {
+
+        remoteVideo.srcObject = null;
+
+    }
+
 }
 
 
-// ==========================================
-// CREATE WEBRTC CONNECTION
-// ==========================================
+// =============================================
+// 9. CREATE PEER CONNECTION
+// =============================================
 
 function createPeerConnection() {
 
-    cleanupPeer();
+    if (!mediaReady || !localStream) {
 
-    if (!localStream) {
+        console.warn("Media not ready");
 
         showStatus(
-            "Camera or microphone is not ready."
+            "Camera is not ready. Please allow access."
         );
 
         return false;
 
     }
 
-    pc = new RTCPeerConnection(iceConfig);
+    cleanupPeer();
 
-    // Add local media tracks.
+    activeMatchGeneration = matchGeneration;
 
-    localStream.getTracks().forEach(track => {
+    const currentGeneration = activeMatchGeneration;
 
-        pc.addTrack(track, localStream);
+    const newPc = new RTCPeerConnection(iceConfig);
+
+    pc = newPc;
+
+    // Add camera and microphone tracks.
+
+    localStream.getTracks().forEach(function(track) {
+
+        newPc.addTrack(track, localStream);
 
     });
 
 
-    // Receive remote video/audio.
+    // Receive stranger video/audio.
 
-    pc.ontrack = function(event) {
+    newPc.ontrack = function(event) {
 
         if (
-            remoteVideo &&
-            event.streams &&
-            event.streams[0]
+            pc !== newPc ||
+            currentGeneration !== activeMatchGeneration
         ) {
+            return;
+        }
 
-            remoteVideo.srcObject =
-                event.streams[0];
+        if (remoteVideo && event.streams[0]) {
+
+            remoteVideo.srcObject = event.streams[0];
+
+            remoteVideo.autoplay = true;
+
+            remoteVideo.playsInline = true;
+
+            remoteVideo.play().catch(function(error) {
+
+                console.warn(
+                    "Remote video playback:",
+                    error
+                );
+
+            });
 
         }
 
     };
 
 
-    // Send ICE candidates.
+    // Send ICE candidates to signaling server.
 
-    pc.onicecandidate = function(event) {
+    newPc.onicecandidate = function(event) {
+
+        if (pc !== newPc) return;
 
         if (event.candidate) {
 
@@ -319,19 +382,19 @@ function createPeerConnection() {
     };
 
 
-    // ICE connection state.
+    // ICE connection monitoring.
 
-    pc.oniceconnectionstatechange = function() {
+    newPc.oniceconnectionstatechange = function() {
 
-        if (!pc) return;
+        if (pc !== newPc) return;
 
         console.log(
-            "ICE State:",
-            pc.iceConnectionState
+            "ICE state:",
+            newPc.iceConnectionState
         );
 
         if (
-            pc.iceConnectionState === "failed" &&
+            newPc.iceConnectionState === "failed" &&
             isInitiator
         ) {
 
@@ -342,36 +405,44 @@ function createPeerConnection() {
     };
 
 
-    // WebRTC connection state.
+    // WebRTC connection monitoring.
 
-    pc.onconnectionstatechange = function() {
+    newPc.onconnectionstatechange = function() {
 
-        if (!pc) return;
+        if (pc !== newPc) return;
 
         console.log(
-            "Connection State:",
-            pc.connectionState
+            "Connection state:",
+            newPc.connectionState
         );
 
-        if (pc.connectionState === "connected") {
+        switch (newPc.connectionState) {
 
-            showStatus("Connected!");
+            case "connected":
 
-        }
+                showStatus("Connected! Say hello.");
 
-        if (pc.connectionState === "failed") {
+                break;
 
-            showStatus(
-                "Connection failed. Press Next."
-            );
+            case "connecting":
 
-        }
+                showStatus("Connecting to stranger...");
 
-        if (pc.connectionState === "disconnected") {
+                break;
 
-            showStatus(
-                "Peer disconnected."
-            );
+            case "disconnected":
+
+                showStatus("Connection interrupted.");
+
+                break;
+
+            case "failed":
+
+                showStatus(
+                    "Connection failed. Press Next."
+                );
+
+                break;
 
         }
 
@@ -382,9 +453,9 @@ function createPeerConnection() {
 }
 
 
-// ==========================================
-// CREATE WEBRTC OFFER
-// ==========================================
+// =============================================
+// 10. CREATE WEBRTC OFFER
+// =============================================
 
 async function doOffer(iceRestart = false) {
 
@@ -396,16 +467,15 @@ async function doOffer(iceRestart = false) {
 
         makingOffer = true;
 
-        const offer =
-            await currentPc.createOffer({
+        const offer = await currentPc.createOffer({
 
-                offerToReceiveVideo: true,
+            offerToReceiveVideo: true,
 
-                offerToReceiveAudio: true,
+            offerToReceiveAudio: true,
 
-                iceRestart: !!iceRestart
+            iceRestart: !!iceRestart
 
-            });
+        });
 
         if (
             pc !== currentPc ||
@@ -425,10 +495,12 @@ async function doOffer(iceRestart = false) {
             currentPc.localDescription
         );
 
+        console.log("WebRTC offer sent");
+
     } catch (error) {
 
         console.error(
-            "WebRTC offer error:",
+            "Offer error:",
             error
         );
 
@@ -441,9 +513,9 @@ async function doOffer(iceRestart = false) {
 }
 
 
-// ==========================================
-// PROCESS QUEUED ICE CANDIDATES
-// ==========================================
+// =============================================
+// 11. PROCESS QUEUED ICE CANDIDATES
+// =============================================
 
 async function flushICEQueue() {
 
@@ -451,13 +523,11 @@ async function flushICEQueue() {
 
     const currentPc = pc;
 
-    const pendingCandidates = [
-        ...iceCandidateQueue
-    ];
+    const pending = [...iceCandidateQueue];
 
     iceCandidateQueue = [];
 
-    for (const candidate of pendingCandidates) {
+    for (const candidate of pending) {
 
         if (pc !== currentPc) return;
 
@@ -481,18 +551,18 @@ async function flushICEQueue() {
 }
 
 
-// ==========================================
-// SOCKET CONNECTION EVENTS
-// ==========================================
+// =============================================
+// 12. SOCKET CONNECTION EVENTS
+// =============================================
 
 socket.on("connect", function() {
 
     console.log(
-        "Gomingle Socket Connected:",
+        "Socket connected:",
         socket.id
     );
 
-    showStatus("Server connected");
+    showStatus("Connected to Gomingle server");
 
 });
 
@@ -500,7 +570,7 @@ socket.on("connect", function() {
 socket.on("connect_error", function(error) {
 
     console.error(
-        "Socket connection error:",
+        "Server connection error:",
         error.message
     );
 
@@ -518,52 +588,64 @@ socket.on("disconnect", function(reason) {
 
     cleanupPeer();
 
-    if (remoteVideo) {
-
-        remoteVideo.srcObject = null;
-
-    }
-
     if (onlineUsersElement) {
 
         onlineUsersElement.textContent = "—";
 
     }
 
-    showStatus(
-        "Connection lost. Reconnecting..."
-    );
+    showStatus("Server disconnected. Reconnecting...");
 
 });
 
 
-// ==========================================
-// WAITING FOR MATCH
-// ==========================================
+// =============================================
+// 13. WAITING FOR MATCH
+// =============================================
 
 socket.on("waiting", function() {
+
+    console.log("Waiting for stranger");
 
     showStatus("Waiting for a match...");
 
 });
 
 
-// ==========================================
-// MATCHED WITH STRANGER
-// ==========================================
+// =============================================
+// 14. MATCHED WITH STRANGER
+// =============================================
 
-socket.on("matched", function(data) {
+socket.on("matched", async function(data) {
 
     isInitiator = !!data.initiator;
 
     console.log(
-        "Matched. Initiator:",
+        "Matched! Initiator:",
         isInitiator
     );
 
-    showStatus(
-        "Matched! Connecting..."
-    );
+    showStatus("Matched! Connecting...");
+
+    // Wait for camera initialization if needed.
+
+    if (!mediaReady) {
+
+        const ready = await mediaPromise;
+
+        if (!ready) {
+
+            showStatus(
+                "Camera permission required for video chat."
+            );
+
+            return;
+
+        }
+
+    }
+
+    if (!socket.connected) return;
 
     const created = createPeerConnection();
 
@@ -571,26 +653,26 @@ socket.on("matched", function(data) {
 
     if (isInitiator) {
 
-        doOffer(false);
+        await doOffer(false);
 
     }
 
 });
 
 
-// ==========================================
-// WEBRTC SIGNALING
-// ==========================================
+// =============================================
+// 15. WEBRTC SIGNALING
+// =============================================
 
 socket.on("signal", async function(data) {
 
-    if (!pc) return;
+    if (!pc || !data) return;
 
     const currentPc = pc;
 
     try {
 
-        // Handle offer.
+        // Receive offer.
 
         if (data.type === "offer") {
 
@@ -619,9 +701,11 @@ socket.on("signal", async function(data) {
 
             await flushICEQueue();
 
-            await currentPc.setLocalDescription(
-                await currentPc.createAnswer()
-            );
+            const answer = await currentPc.createAnswer();
+
+            if (pc !== currentPc) return;
+
+            await currentPc.setLocalDescription(answer);
 
             if (pc !== currentPc) return;
 
@@ -630,9 +714,11 @@ socket.on("signal", async function(data) {
                 currentPc.localDescription
             );
 
+            console.log("WebRTC answer sent");
+
         }
 
-        // Handle answer.
+        // Receive answer.
 
         else if (data.type === "answer") {
 
@@ -658,9 +744,11 @@ socket.on("signal", async function(data) {
 
             await flushICEQueue();
 
+            console.log("WebRTC answer received");
+
         }
 
-        // Handle ICE candidate.
+        // Receive ICE candidate.
 
         else if (data.candidate) {
 
@@ -669,9 +757,7 @@ socket.on("signal", async function(data) {
                 try {
 
                     await currentPc.addIceCandidate(
-                        new RTCIceCandidate(
-                            data.candidate
-                        )
+                        new RTCIceCandidate(data.candidate)
                     );
 
                 } catch (error) {
@@ -696,7 +782,7 @@ socket.on("signal", async function(data) {
     } catch (error) {
 
         console.error(
-            "WebRTC signaling error:",
+            "Signaling error:",
             error
         );
 
@@ -705,9 +791,9 @@ socket.on("signal", async function(data) {
 });
 
 
-// ==========================================
-// RECEIVE CHAT MESSAGE
-// ==========================================
+// =============================================
+// 16. RECEIVE CHAT MESSAGE
+// =============================================
 
 socket.on("chat", function(message) {
 
@@ -726,30 +812,24 @@ socket.on("chat", function(message) {
 });
 
 
-// ==========================================
-// STRANGER DISCONNECTED
-// ==========================================
+// =============================================
+// 17. STRANGER DISCONNECTED
+// =============================================
 
 socket.on("peer-disconnected", function() {
 
-    showStatus(
-        "Stranger left. Press Next."
-    );
+    console.log("Stranger disconnected");
+
+    showStatus("Stranger left. Press Next.");
 
     cleanupPeer();
-
-    if (remoteVideo) {
-
-        remoteVideo.srcObject = null;
-
-    }
 
 });
 
 
-// ==========================================
-// REPORT AND BAN EVENTS
-// ==========================================
+// =============================================
+// 18. REPORT AND BAN EVENTS
+// =============================================
 
 socket.on("reported", function() {
 
@@ -773,14 +853,13 @@ socket.on("banned", function() {
 });
 
 
-// ==========================================
-// SEND CHAT MESSAGE
-// ==========================================
+// =============================================
+// 19. SEND CHAT MESSAGE
+// =============================================
 
 function send() {
 
-    const input =
-        document.getElementById("text");
+    const input = document.getElementById("text");
 
     if (!input || !messages) return;
 
@@ -790,9 +869,7 @@ function send() {
 
     if (!socket.connected) {
 
-        showStatus(
-            "Server disconnected. Please reconnect."
-        );
+        showStatus("Server disconnected.");
 
         return;
 
@@ -815,9 +892,9 @@ function send() {
 }
 
 
-// ==========================================
-// TOGGLE MICROPHONE
-// ==========================================
+// =============================================
+// 20. TOGGLE MICROPHONE
+// =============================================
 
 function toggleMic() {
 
@@ -844,25 +921,18 @@ function toggleMic() {
             ? '<i class="fa-solid fa-microphone"></i>'
             : '<i class="fa-solid fa-microphone-slash"></i>';
 
-        micBtn.setAttribute(
-            "aria-label",
-            micOn ? "Mute microphone" : "Unmute microphone"
-        );
-
     }
 
     showStatus(
-        micOn
-            ? "Microphone enabled"
-            : "Microphone muted"
+        micOn ? "Microphone enabled" : "Microphone muted"
     );
 
 }
 
 
-// ==========================================
-// TOGGLE CAMERA
-// ==========================================
+// =============================================
+// 21. TOGGLE CAMERA
+// =============================================
 
 function toggleCam() {
 
@@ -889,58 +959,49 @@ function toggleCam() {
             ? '<i class="fa-solid fa-video"></i>'
             : '<i class="fa-solid fa-video-slash"></i>';
 
-        camBtn.setAttribute(
-            "aria-label",
-            camOn ? "Turn camera off" : "Turn camera on"
-        );
-
     }
 
     showStatus(
-        camOn
-            ? "Camera enabled"
-            : "Camera disabled"
+        camOn ? "Camera enabled" : "Camera disabled"
     );
 
 }
 
 
-// ==========================================
-// REPORT USER
-// ==========================================
+// =============================================
+// 22. REPORT STRANGER
+// =============================================
 
 function report() {
 
-    const confirmed = confirm(
-        "Report this user?"
-    );
+    if (!socket.connected) {
 
-    if (!confirmed) return;
+        showStatus("Server disconnected.");
 
-    socket.emit("report");
+        return;
 
-    showStatus(
-        "Report submitted"
-    );
+    }
 
-    next();
+    if (confirm("Report this user?")) {
+
+        socket.emit("report");
+
+        next();
+
+        showStatus("Report submitted");
+
+    }
 
 }
 
 
-// ==========================================
-// NEXT / SKIP STRANGER
-// ==========================================
+// =============================================
+// 23. NEXT / SKIP STRANGER
+// =============================================
 
 function next() {
 
     cleanupPeer();
-
-    if (remoteVideo) {
-
-        remoteVideo.srcObject = null;
-
-    }
 
     if (messages) {
 
@@ -950,9 +1011,7 @@ function next() {
 
     if (!socket.connected) {
 
-        showStatus(
-            "Server disconnected. Reconnecting..."
-        );
+        showStatus("Reconnecting to server...");
 
         socket.connect();
 
@@ -962,16 +1021,14 @@ function next() {
 
     socket.emit("next");
 
-    showStatus(
-        "Finding next match..."
-    );
+    showStatus("Finding next match...");
 
 }
 
 
-// ==========================================
-// ESCAPE HTML FOR CHAT SAFETY
-// ==========================================
+// =============================================
+// 24. ESCAPE HTML
+// =============================================
 
 function escapeHtml(str) {
 
@@ -990,25 +1047,24 @@ function escapeHtml(str) {
 }
 
 
-// ==========================================
-// AUTO SCROLL CHAT MESSAGES
-// ==========================================
+// =============================================
+// 25. SCROLL CHAT TO BOTTOM
+// =============================================
 
 function scrollMessagesToBottom() {
 
     if (messages) {
 
-        messages.scrollTop =
-            messages.scrollHeight;
+        messages.scrollTop = messages.scrollHeight;
 
     }
 
 }
 
 
-// ==========================================
-// STATUS NOTIFICATION
-// ==========================================
+// =============================================
+// 26. STATUS NOTIFICATIONS
+// =============================================
 
 function showStatus(text) {
 
@@ -1033,40 +1089,44 @@ function showStatus(text) {
 
     }
 
-    console.log(
-        "Gomingle Status:",
-        text
-    );
+    console.log("Gomingle:", text);
 
 }
 
 
-// ==========================================
-// PAGE CLEANUP
-// ==========================================
+// =============================================
+// 27. INITIALIZE MEDIA
+// =============================================
 
-window.addEventListener(
-    "pagehide",
-    function() {
+// Keep the initialization promise so matching
+// can wait for camera/microphone permissions.
 
-        cleanupPeer();
+const mediaPromise = initMedia();
 
-        if (localStream) {
 
-            localStream.getTracks().forEach(
-                track => track.stop()
-            );
+// =============================================
+// 28. CLEANUP WHEN LEAVING
+// =============================================
 
-        }
+window.addEventListener("pagehide", function() {
+
+    cleanupPeer();
+
+    if (localStream) {
+
+        localStream.getTracks().forEach(function(track) {
+
+            track.stop();
+
+        });
 
     }
-);
+
+});
 
 
-// ==========================================
-// GOMINGLE APP INITIALIZED
-// ==========================================
+// =============================================
+// APP READY
+// =============================================
 
-console.log(
-    "Gomingle video chat initialized"
-);
+console.log("Gomingle app.js initialized");
