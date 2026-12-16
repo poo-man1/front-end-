@@ -1,287 +1,1465 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#14213d">
-<title>Gomingle – Video Chat</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<style>
-/* Theme: Clean light · Ink navy + Teal (matches home & privacy pages) */
-:root{
-  --bg:#eef3f6;--panel:#ffffff;--panel2:#f6f9fb;--line:#d6dfe8;
-  --text:#14213d;--body:#3a4a63;--muted:#67768d;
-  --navy:#14213d;--teal:#0f766e;--teal-dark:#0a4f4a;--teal-soft:#e3f4f1;
-  --amber:#b45309;--amber-soft:#fdf1e0;
-  --purple:#0f766e;--pink:#0f766e;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;font-family:'Public Sans',Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-body{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-button,input{font:inherit}
-button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.topbar{
-  height:48px;flex:0 0 48px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;
-  background:var(--navy);border-bottom:3px solid var(--teal)
-}
-.brand{display:flex;align-items:center;gap:7px;font-family:'Bricolage Grotesque',sans-serif;font-size:27px;font-weight:800;letter-spacing:-1.2px}
-.brand-icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
-  color:#fff;background:var(--teal);font-size:19px}
-.brand-text{color:#ffffff}
-.brand-text span{color:#5eead4}
-.header-actions{display:flex;align-items:center;gap:8px}
-.icon-pill,.online-pill{
-  height:28px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:transparent;
-  display:flex;align-items:center;justify-content:center;color:#ffffff
-}
-.icon-pill{width:38px;font-size:12px}
-.online-pill{padding:0 11px;gap:6px;font-size:11px}
-.online-pill strong{color:#5eead4;font-size:12px}
-.online-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399}
-#statusBar{display:none;flex:0 0 auto;text-align:center;padding:6px 10px;background:var(--amber-soft);color:#7a3a06;border-bottom:1px solid #f0d3a8;font-size:12px;font-weight:500}
-.workspace{
-  flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,30.7%) minmax(0,1fr);
-  gap:7px;padding:7px
-}
-.video-column{min-height:0;display:grid;grid-template-rows:1fr 1fr;gap:7px;position:relative}
-.center-brand{
-  position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);
-  padding:6px 16px;border:2px solid var(--teal);border-radius:8px;
-  background:var(--navy);color:#ffffff;
-  font-family:'Bricolage Grotesque',sans-serif;
-  font-size:16px;font-weight:800;letter-spacing:-.2px;
-  box-shadow:0 6px 16px rgba(20,33,61,.3);
-  pointer-events:none
-}
-.video-box{
-  min-height:0;position:relative;overflow:hidden;border-radius:10px;background:#1c2a47;
-  border:1px solid var(--line)
-}
-.video-box video{width:100%;height:100%;display:block;object-fit:cover;background:#1c2a47}
-#local{transform:scaleX(-1)}
-.video-brand{
-  position:absolute;left:11px;bottom:10px;z-index:2;display:flex;align-items:center;gap:5px;
-  font-family:'Bricolage Grotesque',sans-serif;
-  font-size:20px;font-weight:800;letter-spacing:-.8px;color:#fff;text-shadow:0 2px 8px #000
-}
-.video-brand .mini-icon{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;
-  color:#fff;background:var(--teal);font-size:12px}
-.video-brand small{font-size:12px;color:#99f6e4;letter-spacing:0}
-.video-tools{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:12px;color:#e3eaf0;font-size:12px}
-.video-tools input{width:90px;accent-color:var(--teal)}
-.video-tools button{border:0;background:transparent;color:#e3eaf0;cursor:pointer}
-.video-tools button:hover{color:#ffffff}
-.remote-label,.local-label{position:absolute;top:10px;left:11px;z-index:2;padding:4px 9px;
-  border-radius:6px;background:rgba(20,33,61,.78);color:#ffffff;font-size:10px;font-weight:600;letter-spacing:.2px}
-.chat-side{
-  min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;
-  border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;background:var(--panel);overflow:hidden;
-  box-shadow:0 1px 2px rgba(20,33,61,.05),0 10px 28px -14px rgba(20,33,61,.18)
-}
-.welcome{
-  flex:0 0 auto;padding:15px 14px 10px;color:var(--text);line-height:1.5;font-size:16px;
-  background:var(--panel2);border-bottom:1px solid var(--line)
-}
-.welcome h1{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;letter-spacing:-.4px}
-.age-line{font-weight:700;color:var(--teal);margin-bottom:2px}
-.age-badge{display:inline-block;padding:1px 6px;margin-right:6px;border-radius:4px;
-  background:var(--amber);color:#fff;font-size:11px;vertical-align:1px}
-.rules{color:var(--body)}
-.rules .ban{color:var(--amber);font-weight:700;margin-top:2px}
-#messages{
-  flex:1;min-height:0;overflow-y:auto;padding:12px 14px;color:var(--body);font-size:13px;line-height:1.5;
-  scrollbar-width:thin;scrollbar-color:var(--teal) transparent
-}
-#messages div{padding:5px 0;overflow-wrap:anywhere;border-bottom:1px solid #e6ecf2}
-#messages div b{color:var(--teal)}
-.bottom-area{flex:0 0 auto;padding:0 0 0;border-top:1px solid var(--line);background:var(--panel2)}
-.utility-row{height:39px;display:flex;align-items:center;gap:7px;padding:0 10px}
-.utility-btn{
-  height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);
-  color:var(--text);font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:7px;cursor:pointer
-}
-.utility-btn .globe{color:var(--teal)}
-.utility-btn.premium{background:var(--teal);border-color:transparent;color:#fff}
-.utility-btn.premium i{color:#fde68a}
-.composer{display:grid;grid-template-columns:88px minmax(0,1fr);gap:6px;padding:0 8px 8px}
-.start-btn{
-  min-height:58px;border:1px solid var(--navy);border-radius:10px;background:var(--navy);color:#fff;
-  font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  transition:background .2s
-}
-.start-btn:hover{background:var(--teal);border-color:var(--teal)}
-.start-btn small{font-size:10px;color:#b9c4d6;font-weight:500}
-.message-form{min-width:0;display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.message-form:focus-within{border-color:var(--teal)}
-.message-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);padding:0 14px;font-size:13px}
-.message-form input::placeholder{color:var(--muted)}
-.send-btn{width:46px;border:0;background:transparent;color:var(--teal);font-size:17px;cursor:pointer}
-.send-btn:hover{color:var(--teal-dark)}
-.mobile-controls{display:none}
-.ctrl-btn{flex:1;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);
-  color:var(--navy);font-size:17px;cursor:pointer;display:grid;place-items:center;transition:border-color .2s,color .2s}
-.ctrl-btn:hover{border-color:var(--teal);color:var(--teal)}
-.ctrl-btn.off,.ctrl-btn.muted,.ctrl-btn.disabled{background:#fdecea;color:#c0392b;border-color:#f3c0b9}
 
-/* ---------- RESPONSIVE ---------- */
-/* Large desktop */
-@media(min-width:1100px){
-  .workspace{grid-template-columns:minmax(340px,32%) minmax(0,1fr);gap:10px;padding:10px}
-  .welcome{padding:18px 20px 12px}
-  #messages{padding:14px 20px;font-size:14px}
-  .composer{padding:0 12px 12px}
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+
+<meta name="theme-color" content="#090e1c">
+
+<title>Gomingle | Video Chat</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+/* =========================
+   GOMINGLE DARK THEME
+========================= */
+
+:root {
+    --bg: #090e1c;
+    --surface: #11192a;
+    --panel: #151d30;
+    --panel2: #1c2840;
+    --border: #303b52;
+
+    --text: #f5f7ff;
+    --muted: #a8b5cb;
+
+    --accent: #b7f76b;
+    --purple: #a78bfa;
+    --pink: #ff8fba;
+
+    --danger: #ff6587;
+    --success: #34d399;
 }
-@media(min-width:1700px){
-  .workspace{max-width:1760px;width:100%;margin:0 auto}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
-/* Tablet / small laptop */
-@media(min-width:701px) and (max-width:1099px){
-  .workspace{grid-template-columns:minmax(240px,38%) minmax(0,1fr)}
-  .welcome{font-size:14px}
-  .composer{grid-template-columns:76px minmax(0,1fr)}
+
+html {
+    width: 100%;
+    height: 100%;
 }
-/* Phones, portrait */
-@media(max-width:700px){
-  body{overflow:hidden}
-  .topbar{height:46px;flex-basis:46px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
-  .brand{font-size:23px}
-  .brand-icon{width:31px;height:31px}
-  .workspace{
-    grid-template-columns:1fr;grid-template-rows:clamp(150px,30dvh,260px) minmax(0,1fr);gap:6px;
-    padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))
-  }
-  .video-column{grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:6px}
-  .center-brand{font-size:13px;padding:5px 13px}
-  .video-tools{display:none}
-  .welcome{padding:10px 12px 8px;font-size:12px;line-height:1.35}
-  .welcome h1{font-size:16px;margin-bottom:2px}
-  .rules .ban{margin-top:0}
-  #messages{padding:8px 12px;font-size:14px}
-  .utility-row{display:none}
-  .composer{grid-template-columns:72px minmax(0,1fr);padding:8px 8px 6px}
-  .start-btn{min-height:46px;font-size:13px}
-  .message-form input{padding:0 12px;font-size:16px;min-height:46px} /* 16px stops iOS zoom on focus */
-  .send-btn{width:46px}
-  .mobile-controls{display:flex;gap:6px;padding:0 8px 8px}
+
+body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--bg);
+    color: var(--text);
+
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
-/* Very small phones */
-@media(max-width:380px){
-  .welcome{font-size:11px}
-  .welcome h1{font-size:15px}
-  .online-pill{font-size:10px;padding:0 8px}
-  .composer{grid-template-columns:62px minmax(0,1fr)}
+
+button,
+input {
+    font: inherit;
 }
-/* Touch devices of any size get the mic / camera / report buttons */
-@media(hover:none) and (pointer:coarse){
-  .mobile-controls{display:flex;gap:6px;padding:0 8px 8px}
+
+button {
+    cursor: pointer;
 }
-/* Phones, landscape: videos on the left, chat on the right */
-@media(max-height:520px) and (orientation:landscape){
-  .topbar{height:40px;flex-basis:40px}
-  .workspace{
-    grid-template-columns:minmax(200px,42%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:6px;
-    padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))
-  }
-  .video-column{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
-  .welcome{padding:8px 12px 6px;font-size:11px;max-height:34%;overflow-y:auto}
-  .welcome h1{font-size:14px}
-  .utility-row{display:none}
-  .composer{grid-template-columns:64px minmax(0,1fr);padding:6px 8px}
-  .start-btn{min-height:40px;font-size:12px}
-  .message-form input{font-size:16px;min-height:40px}
-  .mobile-controls{display:flex;gap:6px;padding:0 8px 6px}
-  .ctrl-btn{height:34px}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
 }
-@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* =========================
+   TOP NAVIGATION
+========================= */
+
+.topbar {
+    height: 72px;
+    flex: 0 0 72px;
+
+    padding: 0 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: #0c1222;
+    border-bottom: 1px solid var(--border);
+
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 13px;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--accent);
+    color: #102018;
+
+    font-size: 20px;
+}
+
+.brand-text {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    color: white;
+}
+
+.brand-text span {
+    color: var(--accent);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.online-pill {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 10px 15px;
+
+    background: var(--panel);
+    border: 1px solid var(--border);
+
+    border-radius: 30px;
+
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.online-pill strong {
+    color: var(--accent);
+    font-weight: 800;
+}
+
+.online-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+    background: var(--success);
+
+    box-shadow: 0 0 10px #34d39980;
+}
+
+.header-badge {
+    border: 1px solid #57677a;
+    border-radius: 30px;
+
+    padding: 9px 14px;
+
+    font-size: 12px;
+    font-weight: 700;
+    color: #d4e2f4;
+}
+
+/* =========================
+   STATUS BAR
+========================= */
+
+#statusBar {
+    display: none;
+
+    padding: 10px 15px;
+
+    text-align: center;
+
+    background: #342c1d;
+    color: #ffdca0;
+
+    border-bottom: 1px solid #64502b;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* =========================
+   MAIN WORKSPACE
+========================= */
+
+.workspace {
+    flex: 1;
+    min-height: 0;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(340px, 42%)
+        minmax(0, 1fr);
+
+    gap: 14px;
+    padding: 14px;
+
+    max-width: 1800px;
+    width: 100%;
+
+    margin: 0 auto;
+}
+
+/* =========================
+   VIDEO SECTION
+========================= */
+
+.video-column {
+    min-height: 0;
+
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+
+    gap: 12px;
+}
+
+.video-box {
+    position: relative;
+
+    min-height: 0;
+    overflow: hidden;
+
+    background: #10182b;
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    box-shadow: 0 15px 35px #0003;
+}
+
+.video-box video {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+    object-fit: cover;
+
+    background: #10182b;
+}
+
+#local {
+    transform: scaleX(-1);
+}
+
+/* VIDEO LABELS */
+
+.remote-label,
+.local-label {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    background: #090e1cd9;
+
+    border: 1px solid #ffffff20;
+    border-radius: 30px;
+
+    padding: 8px 13px;
+
+    color: white;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+
+.remote-label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+
+    background: var(--purple);
+    border-radius: 50%;
+}
+
+.local-label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+
+    background: var(--accent);
+    border-radius: 50%;
+}
+
+/* VIDEO PLACEHOLDERS */
+
+.video-placeholder {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 14px;
+
+    pointer-events: none;
+    z-index: 1;
+
+    background: radial-gradient(
+        ellipse at center,
+        #253354,
+        #10182b 75%
+    );
+}
+
+.video-placeholder i {
+    font-size: 46px;
+    color: var(--purple);
+}
+
+.video-placeholder p {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    padding: 0 12px;
+}
+
+.video-box video {
+    position: relative;
+    z-index: 2;
+}
+
+/* VIDEO BOTTOM TOOLBAR */
+
+.video-tools {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+
+    z-index: 4;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 8px 12px;
+
+    background: #090e1cba;
+    border: 1px solid #ffffff20;
+    border-radius: 30px;
+}
+
+.video-tools input {
+    width: 90px;
+    accent-color: var(--accent);
+}
+
+.video-tools button {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 14px;
+}
+
+/* =========================
+   CHAT PANEL
+========================= */
+
+.chat-side {
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--panel);
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow: 0 15px 35px #0003;
+}
+
+/* CHAT HEADER */
+
+.chat-header {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 20px 22px;
+
+    background: var(--surface);
+
+    border-bottom: 1px solid var(--border);
+}
+
+.chat-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chat-icon {
+    width: 43px;
+    height: 43px;
+
+    border-radius: 13px;
+
+    display: grid;
+    place-items: center;
+
+    background: #293650;
+    color: var(--accent);
+
+    font-size: 19px;
+}
+
+.chat-heading h1 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.chat-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.chat-status {
+    background: #213a31;
+    color: #9cf0c4;
+
+    padding: 7px 12px;
+    border-radius: 30px;
+
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* COMMUNITY NOTICE */
+
+.welcome {
+    flex: 0 0 auto;
+
+    padding: 17px 22px;
+
+    background: #1b2538;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.welcome-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--accent);
+
+    font-size: 13px;
+    font-weight: 800;
+
+    margin-bottom: 8px;
+}
+
+.rules {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.rules strong {
+    color: #ffb4c5;
+}
+
+.age-badge {
+    display: inline-block;
+
+    padding: 3px 7px;
+
+    border-radius: 5px;
+
+    background: #574023;
+    color: #ffd391;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    margin-right: 5px;
+}
+
+/* =========================
+   CHAT MESSAGES
+========================= */
+
+#messages {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 20px 22px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    scrollbar-width: thin;
+    scrollbar-color: #4a5870 transparent;
+}
+
+#messages div {
+    padding: 9px 0;
+    overflow-wrap: anywhere;
+
+    border-bottom: 1px solid #ffffff0c;
+}
+
+#messages div b {
+    color: var(--accent);
+}
+
+/* =========================
+   BOTTOM CHAT CONTROLS
+========================= */
+
+.bottom-area {
+    flex: 0 0 auto;
+
+    padding: 15px;
+
+    background: var(--surface);
+
+    border-top: 1px solid var(--border);
+}
+
+/* MEDIA CONTROLS */
+
+.media-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 13px;
+}
+
+.ctrl-btn {
+    width: 43px;
+    height: 43px;
+
+    flex: 0 0 43px;
+
+    display: grid;
+    place-items: center;
+
+    background: #243149;
+
+    border: 1px solid #40506a;
+    border-radius: 12px;
+
+    color: white;
+
+    font-size: 16px;
+
+    transition: .2s;
+}
+
+.ctrl-btn:hover {
+    background: #354561;
+    border-color: var(--accent);
+}
+
+.ctrl-btn.off,
+.ctrl-btn.muted,
+.ctrl-btn.disabled {
+    background: #4a2634;
+    color: #ff9bb0;
+    border-color: #8b4058;
+}
+
+.ctrl-btn.report {
+    margin-left: auto;
+    color: #ff9bb0;
+}
+
+/* COMPOSER */
+
+.composer {
+    display: grid;
+
+    grid-template-columns: 110px minmax(0,1fr);
+
+    gap: 10px;
+}
+
+.start-btn {
+    min-height: 56px;
+
+    border: none;
+    border-radius: 13px;
+
+    background: var(--accent);
+    color: #102018;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    transition: .2s;
+}
+
+.start-btn:hover {
+    background: #d0ff95;
+}
+
+.start-btn small {
+    display: none;
+}
+
+.message-form {
+    min-width: 0;
+
+    display: flex;
+    align-items: stretch;
+
+    background: var(--panel2);
+
+    border: 1px solid #40506a;
+    border-radius: 13px;
+
+    overflow: hidden;
+}
+
+.message-form:focus-within {
+    border-color: var(--accent);
+}
+
+.message-form input {
+    flex: 1;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: white;
+
+    padding: 0 17px;
+
+    font-size: 14px;
+}
+
+.message-form input::placeholder {
+    color: #8b9bb4;
+}
+
+.send-btn {
+    width: 52px;
+
+    border: none;
+
+    background: transparent;
+    color: var(--accent);
+
+    font-size: 19px;
+}
+
+.send-btn:hover {
+    color: white;
+}
+
+/* =========================
+   RESPONSIVE TABLET
+========================= */
+
+@media(max-width: 1000px) {
+
+    .workspace {
+        grid-template-columns:
+            minmax(270px,40%)
+            minmax(0,1fr);
+
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .chat-header {
+        padding: 15px;
+    }
+
+    .welcome {
+        padding: 12px 15px;
+    }
+
+    #messages {
+        padding: 15px;
+    }
+
+    .bottom-area {
+        padding: 10px;
+    }
+
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+
+@media(max-width: 700px) {
+
+    .topbar {
+        height: 56px;
+        flex-basis: 56px;
+
+        padding-left: max(12px,env(safe-area-inset-left));
+        padding-right: max(12px,env(safe-area-inset-right));
+    }
+
+    .brand-icon {
+        width: 34px;
+        height: 34px;
+
+        font-size: 16px;
+    }
+
+    .brand-text {
+        font-size: 22px;
+    }
+
+    .header-badge {
+        display: none;
+    }
+
+    .online-pill {
+        padding: 8px 11px;
+        font-size: 11px;
+    }
+
+    .workspace {
+        grid-template-columns: 1fr;
+
+        grid-template-rows:
+            clamp(170px,32dvh,280px)
+            minmax(0,1fr);
+
+        gap: 8px;
+
+        padding:
+            8px
+            max(8px,env(safe-area-inset-right))
+            max(8px,env(safe-area-inset-bottom))
+            max(8px,env(safe-area-inset-left));
+    }
+
+    .video-column {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+
+        gap: 8px;
+    }
+
+    .video-box {
+        border-radius: 14px;
+    }
+
+    .remote-label,
+    .local-label {
+        top: 8px;
+        left: 8px;
+
+        padding: 5px 8px;
+
+        font-size: 9px;
+    }
+
+    .video-placeholder i {
+        font-size: 28px;
+    }
+
+    .video-placeholder p {
+        font-size: 10px;
+    }
+
+    .video-tools {
+        display: none;
+    }
+
+    .chat-side {
+        border-radius: 14px;
+    }
+
+    .chat-header {
+        padding: 11px 13px;
+    }
+
+    .chat-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 15px;
+    }
+
+    .chat-heading h1 {
+        font-size: 15px;
+    }
+
+    .chat-heading p {
+        font-size: 10px;
+    }
+
+    .chat-status {
+        font-size: 9px;
+        padding: 6px 8px;
+    }
+
+    .welcome {
+        padding: 9px 12px;
+    }
+
+    .welcome-title {
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .rules {
+        font-size: 10px;
+        line-height: 1.45;
+    }
+
+    #messages {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    #messages div {
+        padding: 6px 0;
+    }
+
+    .bottom-area {
+        padding: 8px;
+    }
+
+    .media-controls {
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .ctrl-btn {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+
+        font-size: 14px;
+        border-radius: 10px;
+    }
+
+    .composer {
+        grid-template-columns: 80px minmax(0,1fr);
+        gap: 7px;
+    }
+
+    .start-btn {
+        min-height: 47px;
+        font-size: 12px;
+        border-radius: 10px;
+    }
+
+    .message-form {
+        border-radius: 10px;
+    }
+
+    .message-form input {
+        font-size: 16px;
+        padding: 0 11px;
+    }
+
+    .send-btn {
+        width: 40px;
+        font-size: 16px;
+    }
+
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media(max-width: 380px) {
+
+    .brand-text {
+        font-size: 20px;
+    }
+
+    .chat-heading h1 {
+        font-size: 13px;
+    }
+
+    .chat-status {
+        font-size: 8px;
+    }
+
+    .composer {
+        grid-template-columns: 68px minmax(0,1fr);
+    }
+
+    .start-btn {
+        font-size: 11px;
+    }
+
+}
+
+/* =========================
+   MOBILE LANDSCAPE
+========================= */
+
+@media(max-height: 520px) and (orientation: landscape) {
+
+    .topbar {
+        height: 42px;
+        flex-basis: 42px;
+    }
+
+    .brand-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .brand-text {
+        font-size: 20px;
+    }
+
+    .workspace {
+        grid-template-columns:
+            minmax(200px,42%)
+            minmax(0,1fr);
+
+        grid-template-rows: minmax(0,1fr);
+
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .video-column {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+    }
+
+    .chat-header {
+        padding: 7px 10px;
+    }
+
+    .chat-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .chat-heading h1 {
+        font-size: 13px;
+    }
+
+    .welcome {
+        max-height: 75px;
+        overflow-y: auto;
+        padding: 6px 10px;
+    }
+
+    .welcome-title {
+        font-size: 10px;
+    }
+
+    .rules {
+        font-size: 9px;
+    }
+
+    .bottom-area {
+        padding: 6px;
+    }
+
+    .media-controls {
+        margin-bottom: 5px;
+    }
+
+    .ctrl-btn {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+    }
+
+    .start-btn {
+        min-height: 39px;
+    }
+
+    .message-form input {
+        min-height: 39px;
+    }
+
+}
+
+@media(prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
 </style>
+
 </head>
+
 <body>
+
+<!-- =========================
+     HEADER
+========================= -->
+
 <header class="topbar">
-  <div class="header-actions">
-    <button class="icon-pill" type="button" aria-label="Display settings" title="Display settings"><i class="fa-solid fa-sun"></i></button>
-    <div class="online-pill"><span class="online-dot"></span><strong id="onlineUsers">0</strong> online</div>
-  </div>
+
+    <a href="index.html" class="brand">
+
+        <div class="brand-icon">
+            <i class="fa-solid fa-video"></i>
+        </div>
+
+        <div class="brand-text">
+            go<span>mingle.</span>
+        </div>
+
+    </a>
+
+    <div class="header-actions">
+
+        <div class="online-pill">
+
+            <span class="online-dot"></span>
+
+            <strong id="onlineUsers">0</strong>
+
+            <span>online</span>
+
+        </div>
+
+        <div class="header-badge">
+            18+ Community
+        </div>
+
+    </div>
+
 </header>
-<div id="statusBar" role="status" aria-live="polite"></div>
+
+<!-- STATUS BAR -->
+
+<div id="statusBar"
+     role="status"
+     aria-live="polite">
+</div>
+
+<!-- =========================
+     WORKSPACE
+========================= -->
 
 <main class="workspace">
-  <section class="video-column" aria-label="Video feeds">
-    <div class="center-brand">Gomingle</div>
-    <div class="video-box">
-      <span class="remote-label">STRANGER</span>
-      <video id="remote" autoplay playsinline></video>
-      <div class="video-tools"><input type="range" min="0" max="100" value="100" aria-label="Video volume"><button type="button" aria-label="Report video" onclick="report()"><i class="fa-regular fa-flag"></i></button></div>
-    </div>
-    <div class="video-box">
-      <span class="local-label">YOU</span>
-      <video id="local" autoplay muted playsinline></video>
-    </div>
-  </section>
 
-  <section class="chat-side" aria-label="Chat panel">
-    <div class="welcome">
-      <h1>Welcome to Gomingle.</h1>
-      <div class="age-line"><span class="age-badge">18+</span>You must be 18 or older</div>
-      <div class="rules">
-        <div>No nudity, hate speech, or harassment</div>
-        <div>Your camera must show you, live</div>
-        <div>Do not ask for gender — this is not a dating site</div>
-        <div class="ban">Violators will be banned</div>
-      </div>
-    </div>
-    <div id="messages" aria-live="polite"></div>
-    <div class="bottom-area">
-      <div class="utility-row">
-      </div>
-      <div class="composer">
-        <button class="start-btn" type="button" onclick="next()"><span>Next</span><small>Skip</small></button>
-        <div class="message-form">
-          <input id="text" placeholder="Type a message..." autocomplete="off"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();send();}" aria-label="Type a message">
-          <button class="send-btn" type="button" onclick="send()" aria-label="Send message"><i class="fa-solid fa-play"></i></button>
+    <!-- VIDEO SECTION -->
+
+    <section class="video-column"
+             aria-label="Video feeds">
+
+        <!-- STRANGER VIDEO -->
+
+        <div class="video-box">
+
+            <div class="remote-label">
+                STRANGER
+            </div>
+
+            <div class="video-placeholder"
+                 aria-hidden="true">
+
+                <i class="fa-solid fa-user-astronaut"></i>
+
+                <p>
+                    Waiting for a connection...
+                </p>
+
+            </div>
+
+            <video
+                id="remote"
+                autoplay
+                playsinline>
+            </video>
+
+            <div class="video-tools">
+
+                <i class="fa-solid fa-volume-high"></i>
+
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="100"
+                    id="remoteVolume"
+                    aria-label="Stranger volume">
+
+                <button
+                    type="button"
+                    aria-label="Report stranger"
+                    onclick="report()">
+
+                    <i class="fa-regular fa-flag"></i>
+
+                </button>
+
+            </div>
+
         </div>
-      </div>
-      <div class="mobile-controls">
-        <button class="ctrl-btn" type="button" onclick="toggleMic()" id="micBtn"><i class="fa-solid fa-microphone"></i></button>
-        <button class="ctrl-btn" type="button" onclick="toggleCam()" id="camBtn"><i class="fa-solid fa-video"></i></button>
-        <button class="ctrl-btn" type="button" onclick="report()"><i class="fa-solid fa-flag"></i></button>
-      </div>
-    </div>
-  </section>
+
+        <!-- LOCAL VIDEO -->
+
+        <div class="video-box">
+
+            <div class="local-label">
+                YOU
+            </div>
+
+            <div class="video-placeholder"
+                 aria-hidden="true">
+
+                <i class="fa-solid fa-camera"></i>
+
+                <p>
+                    Your camera preview
+                </p>
+
+            </div>
+
+            <video
+                id="local"
+                autoplay
+                muted
+                playsinline>
+            </video>
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+         CHAT SECTION
+    ========================= -->
+
+    <section class="chat-side"
+             aria-label="Chat panel">
+
+        <!-- CHAT HEADER -->
+
+        <div class="chat-header">
+
+            <div class="chat-heading">
+
+                <div class="chat-icon">
+                    <i class="fa-solid fa-comments"></i>
+                </div>
+
+                <div>
+
+                    <h1>Live Chat</h1>
+
+                    <p>
+                        Meet someone new
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="chat-status">
+                ● Ready
+            </div>
+
+        </div>
+
+        <!-- COMMUNITY RULES -->
+
+        <div class="welcome">
+
+            <div class="welcome-title">
+
+                <i class="fa-solid fa-shield-heart"></i>
+
+                Welcome to Gomingle
+
+            </div>
+
+            <div class="rules">
+
+                <div>
+                    <span class="age-badge">18+</span>
+                    You must be 18 or older.
+                </div>
+
+                <div>
+                    No nudity, hate speech, harassment,
+                    or inappropriate behavior.
+                </div>
+
+                <div>
+                    Your camera must show you live.
+                    Respect everyone's privacy.
+                </div>
+
+                <div>
+                    <strong>
+                        Violators may be banned.
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CHAT MESSAGES -->
+
+        <div id="messages"
+             aria-live="polite">
+        </div>
+
+        <!-- BOTTOM CONTROLS -->
+
+        <div class="bottom-area">
+
+            <!-- MEDIA CONTROLS -->
+
+            <div class="media-controls">
+
+                <button
+                    class="ctrl-btn"
+                    type="button"
+                    id="micBtn"
+                    onclick="toggleMic()"
+                    aria-label="Toggle microphone"
+                    title="Microphone">
+
+                    <i class="fa-solid fa-microphone"></i>
+
+                </button>
+
+                <button
+                    class="ctrl-btn"
+                    type="button"
+                    id="camBtn"
+                    onclick="toggleCam()"
+                    aria-label="Toggle camera"
+                    title="Camera">
+
+                    <i class="fa-solid fa-video"></i>
+
+                </button>
+
+                <button
+                    class="ctrl-btn report"
+                    type="button"
+                    onclick="report()"
+                    aria-label="Report user"
+                    title="Report">
+
+                    <i class="fa-solid fa-flag"></i>
+
+                </button>
+
+            </div>
+
+            <!-- MESSAGE COMPOSER -->
+
+            <div class="composer">
+
+                <button
+                    class="start-btn"
+                    type="button"
+                    onclick="next()">
+
+                    <i class="fa-solid fa-forward-step"></i>
+
+                    <span>Next</span>
+
+                    <small>Skip</small>
+
+                </button>
+
+                <div class="message-form">
+
+                    <input
+                        id="text"
+                        type="text"
+                        placeholder="Type a message..."
+                        autocomplete="off"
+                        aria-label="Type a message"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();send();}">
+
+                    <button
+                        class="send-btn"
+                        type="button"
+                        onclick="send()"
+                        aria-label="Send message">
+
+                        <i class="fa-solid fa-paper-plane"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </main>
 
+<!-- =========================
+     EXISTING CHAT BACKEND
+========================= -->
+
 <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
 <script src="app.js"></script>
+
 <script>
-  // Existing Socket.IO online counter.
-  if (typeof socket !== "undefined" && socket) {
-    socket.on("onlineCount", (count) => {
-      const el = document.getElementById("onlineUsers");
-      if (el) el.innerText = count;
+
+/* =========================
+   ONLINE USER COUNTER
+========================= */
+
+if (typeof socket !== "undefined" && socket) {
+
+    socket.on("onlineCount", function(count) {
+
+        const onlineElement =
+            document.getElementById("onlineUsers");
+
+        if (onlineElement) {
+            onlineElement.textContent = count;
+        }
+
     });
-  }
 
-  // Keep the layout inside the visible area when the mobile keyboard opens.
-  if (window.visualViewport) {
-    const fitViewport = () => {
-      document.body.style.height = window.visualViewport.height + "px";
-      window.scrollTo(0, 0);
+}
+
+/* =========================
+   REMOTE VOLUME CONTROL
+========================= */
+
+const remoteVideo =
+    document.getElementById("remote");
+
+const remoteVolume =
+    document.getElementById("remoteVolume");
+
+if (remoteVideo && remoteVolume) {
+
+    remoteVolume.addEventListener("input", function() {
+
+        remoteVideo.volume =
+            Number(this.value) / 100;
+
+    });
+
+}
+
+/* =========================
+   MOBILE VIEWPORT SUPPORT
+========================= */
+
+if (window.visualViewport) {
+
+    const fitViewport = function() {
+
+        document.body.style.height =
+            window.visualViewport.height + "px";
+
     };
-    window.visualViewport.addEventListener("resize", fitViewport);
-    fitViewport();
-  }
 
-  // Preserve existing status callback while showing status in the redesigned UI.
-  const statusBar = document.getElementById("statusBar");
-  const originalShowStatus = window.showStatus;
-  window.showStatus = function(message) {
+    window.visualViewport.addEventListener(
+        "resize",
+        fitViewport
+    );
+
+    fitViewport();
+
+}
+
+/* =========================
+   STATUS MESSAGE DISPLAY
+========================= */
+
+const statusBar =
+    document.getElementById("statusBar");
+
+const originalShowStatus =
+    window.showStatus;
+
+window.showStatus = function(message) {
+
     statusBar.textContent = message;
+
     statusBar.style.display = "block";
+
     clearTimeout(statusBar._timer);
-    statusBar._timer = setTimeout(() => statusBar.style.display = "none", 3000);
-    if (typeof originalShowStatus === "function") originalShowStatus(message);
-  };
+
+    statusBar._timer = setTimeout(function() {
+
+        statusBar.style.display = "none";
+
+    }, 3000);
+
+    if (typeof originalShowStatus === "function") {
+
+        originalShowStatus(message);
+
+    }
+
+};
+
 </script>
+
 </body>
 </html>
