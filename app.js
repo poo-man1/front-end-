@@ -250,3 +250,20 @@ function showStatus(text) {
   clearTimeout(el._t);
   el._t = setTimeout(() => el.style.display = "none", 3000);
 }
+// ===== REAL LIVE ONLINE USER COUNT =====
+
+const onlineCounter = document.getElementById("onlineUsers");
+
+socket.on("onlineCount", (count) => {
+    const total = Number(count);
+
+    if (onlineCounter && Number.isInteger(total) && total >= 0) {
+        onlineCounter.textContent = total;
+    }
+});
+
+socket.on("disconnect", () => {
+    if (onlineCounter) {
+        onlineCounter.textContent = "0";
+    }
+});
